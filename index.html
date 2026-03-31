@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>First-Gear 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* 1. Radial Gradient & Particle Effect */
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: radial-gradient(circle at center, #0f172a 0%, #000000 100%);
+            background-attachment: fixed;
+            min-h-screen;
+            color: white;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ลายจุดจางๆ (Particle Pattern) ทั่วพื้นหลัง */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        
+        /* 2. Glassmorphism & Glow Card */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 2rem;
+            box-shadow: 0 0 40px rgba(59, 130, 246, 0.1); /* Glow จางๆ */
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 50px rgba(59, 130, 246, 0.25); /* Glow แรงขึ้นตอน Hover */
+        }
+
+        /* ส่วนของ Modal ให้ดูพรีเมียมขึ้น */
+        .modal-content {
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.05);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="registerPage" class="relative z-10 flex flex-col items-center justify-center min-h-screen p-4">
+        <div class="mb-10 text-center">
+            <h1 class="text-5xl font-bold tracking-tighter text-white mb-2">First-Gear <span class="text-blue-500">2026</span></h1>
+            <p class="text-slate-400 font-light tracking-widest">ระบบจองฝ่ายสตาฟฟ์กิจกรรม</p>
+        </div>
+        
+        <div class="w-full max-w-md glass-card p-10 space-y-6">
+            <div class="text-center space-y-2">
+                <i class="fas fa-id-card text-3xl text-blue-500 mb-2"></i>
+                <h2 class="text-2xl font-medium">ลงทะเบียนเข้าใช้งาน</h2>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="student_id" placeholder="รหัสนักศึกษา" class="w-full input-field p-4 rounded-2xl outline-none text-white">
+                <input type="text" id="full_name" placeholder="ชื่อจริง-นามสกุล" class="w-full input-field p-4 rounded-2xl outline-none text-white">
+                <input type="text" id="nickname" placeholder="ชื่อเล่น" class="w-full input-field p-4 rounded-2xl outline-none text-white">
+            </div>
+            <button onclick="startBooking()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-2xl transition-all shadow-[0_0_20px_rgba(37,99,235,0.4)] active:scale-95">
+                เข้าสู่ระบบจอง
+            </button>
+        </div>
+    </div>
+
+    <div id="bookingPage" class="hidden relative z-10 min-h-screen p-6 md:p-12">
+        <div class="max-w-6xl mx-auto flex items-center justify-between mb-12 glass-card p-6 border-white/5">
+            <div class="flex items-center space-x-4">
+                <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center shadow-lg shadow-blue-500/20">
+                    <i class="fas fa-user text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 uppercase tracking-tighter">ยินดีต้อนรับ</p>
+                    <p class="text-lg font-semibold text-white"><span id="displayNickname"></span> (<span id="displayStudentId"></span>)</p>
+                </div>
+            </div>
+            <button onclick="logout()" class="px-4 py-2 rounded-xl text-slate-400 hover:text-red-400 hover:bg-red-400/10 transition-all">
+                <i class="fas fa-power-off mr-2"></i> ออกจากระบบ
+            </button>
+        </div>
+
+        <h2 class="text-3xl font-bold text-center mb-10 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-500">เลือกฝ่ายที่ต้องการ</h2>
+        <div id="roleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            </div>
+    </div>
+
+    <div id="modalOverlay" class="hidden fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4 transition-opacity duration-300 opacity-0">
+        
+        <div id="descriptionModal" class="hidden glass-card w-full max-w-xl p-10 space-y-8 border-white/10 shadow-2xl">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-5">
+                    <div class="p-4 bg-blue-500/10 rounded-2xl border border-blue-500/20">
+                        <i id="descModalIcon" class="text-4xl text-blue-500"></i>
+                    </div>
+                    <h2 id="descModalTitle" class="text-3xl font-bold"></h2>
+                </div>
+                <button onclick="closeModal()" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400">✕</button>
+            </div>
+            <div id="descModalText" class="text-slate-300 text-lg leading-relaxed bg-white/5 p-6 rounded-3xl border border-white/5 font-light">
+                </div>
+            <button onclick="openBookingConfirmModal()" class="w-full bg-blue-600 py-4 rounded-2xl font-bold text-lg shadow-lg shadow-blue-500/20 hover:bg-blue-500 transition-all">
+                ยืนยันการเลือกฝ่าย
+            </button>
+        </div>
+        
+        </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbx1Z1xqsptakBdmaonxXdYAZgVWL956BVDUOpaHbXHlshM6HqS7lXk44mselVZkq_HtJg/exec";
+        let rolesData = {};
+        let currentSelectedRoleId = null;
+        const iconMap = { 'MC': 'fas fa-microphone-alt', 'Timer': 'fas fa-stopwatch', 'Nurse': 'fas fa-user-nurse', 'พัสดุ': 'fas fa-box-open', 'สถานที่': 'fas fa-map-marked-alt', 'Security': 'fas fa-shield-alt', 'PR': 'fas fa-bullhorn', 'Photo': 'fas fa-camera-retro', 'Art': 'fas fa-palette', 'กิจกรรม': 'fas fa-users-cog', 'สวัสดิการ': 'fas fa-hands-helping', 'สันทนาการ': 'fas fa-music' };
+
+        window.onload = function() {
+            const sid = localStorage.getItem('booking_student_id');
+            const nick = localStorage.getItem('booking_nickname');
+            if (sid && nick) {
+                document.getElementById('displayStudentId').innerText = sid;
+                document.getElementById('displayNickname').innerText = nick;
+                document.getElementById('registerPage').classList.add('hidden');
+                document.getElementById('bookingPage').classList.remove('hidden');
+                fetchRoles();
+            }
+        };
+
+        function startBooking() {
+            const sid = document.getElementById('student_id').value.trim();
+            const nick = document.getElementById('nickname').value.trim();
+            const name = document.getElementById('full_name').value.trim();
+            if (sid && nick && name) {
+                localStorage.setItem('booking_student_id', sid);
+                localStorage.setItem('booking_nickname', nick);
+                localStorage.setItem('booking_full_name', name);
+                location.reload();
+            } else { alert("กรุณากรอกข้อมูลให้ครบครับ"); }
+        }
+
+        async function fetchRoles() {
+            const grid = document.getElementById('roleGrid');
+            grid.innerHTML = '<div class="col-span-full text-center py-10">กำลังโหลด...</div>';
+            try {
+                const res = await fetch(API_URL);
+                const roles = await res.json();
+                grid.innerHTML = '';
+                roles.forEach(role => {
+                    rolesData[role.role_id] = role;
+                    const avail = role.max - role.current;
+                    const isFull = avail <= 0;
+                    const card = document.createElement('div');
+                    card.className = `glass-card p-8 rounded-[2rem] flex flex-col items-center text-center space-y-4 ${isFull ? 'opacity-40 grayscale cursor-not-allowed' : 'cursor-pointer'}`;
+                    if(!isFull) card.onclick = () => openDescriptionModal(role.role_id);
+                    card.innerHTML = `<i class="${iconMap[role.role_name] || 'fas fa-users'} text-5xl text-blue-500"></i><h3 class="text-xl font-bold">${role.role_name}</h3><p class="text-sm ${isFull ? 'text-red-500' : 'text-blue-400'}">${isFull ? 'เต็มแล้ว' : `ว่าง ${avail} / ${role.max}`}</p>`;
+                    grid.appendChild(card);
+                });
+            } catch (e) { grid.innerHTML = `<div class="text-red-400">โหลดไม่สำเร็จ: ${e}</div>`; }
+        }
+
+        function openDescriptionModal(id) {
+            const role = rolesData[id];
+            currentSelectedRoleId = id;
+            document.getElementById('descModalTitle').innerText = role.role_name;
+            document.getElementById('descModalIcon').className = iconMap[role.role_name] || 'fas fa-users';
+            document.getElementById('descModalText').innerText = role.description || 'ไม่มีรายละเอียด';
+            
+            // แก้ไขจุด Error
+            const overlay = document.getElementById('modalOverlay');
+            overlay.classList.remove('hidden');
+            document.getElementById('descriptionModal').classList.remove('hidden');
+            setTimeout(() => overlay.classList.add('opacity-100'), 10);
+        }
+
+        function openBookingConfirmModal() {
+            document.getElementById('confirmRoleName').innerText = rolesData[currentSelectedRoleId].role_name;
+            document.getElementById('descriptionModal').classList.add('hidden');
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modalOverlay');
+            overlay.classList.remove('opacity-100');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                document.querySelectorAll('.modal-content, #descriptionModal, #confirmModal, #successModal').forEach(m => m.classList.add('hidden'));
+            }, 300);
+        }
+
+        async function submitBooking() {
+            const reason = document.getElementById('bookingReason').value.trim();
+            if(!reason) return alert("กรุณากรอกเหตุผล");
+            const btn = document.getElementById('btnConfirmFinal');
+            btn.innerText = "กำลังบันทึก..."; btn.disabled = true;
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        student_id: localStorage.getItem('booking_student_id'),
+                        name: localStorage.getItem('booking_full_name'),
+                        nickname: localStorage.getItem('booking_nickname'),
+                        role_id: currentSelectedRoleId,
+                        reason: reason
+                    })
+                });
+                if (await res.text() === 'Success') {
+                    document.getElementById('confirmModal').classList.add('hidden');
+                    document.getElementById('successRoleName').innerText = rolesData[currentSelectedRoleId].role_name;
+                    document.getElementById('successModal').classList.remove('hidden');
+                }
+            } catch (e) { alert("เกิดข้อผิดพลาด: " + e); }
+            btn.innerText = "ยืนยัน"; btn.disabled = false;
+        }
+
+        function logout() { localStorage.clear(); location.reload(); }
+    </script>
+</body>
+</html>
